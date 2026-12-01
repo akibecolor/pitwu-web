@@ -228,7 +228,7 @@ export function upcomingEvents(events: CalendarEvent[], today: string, n: number
 /** 帯の1区切り（週ごとに分けた予定）。 */
 export interface WeekSegment {
   event: CalendarEvent;
-  /** 週内の開始列（0=日曜）。 */
+  /** 週内の開始列（0=月曜）。 */
   col: number;
   span: number;
   /** この区切りが予定の初日を含むか／最終日を含むか。 */
@@ -246,11 +246,12 @@ export interface MonthWeek {
 }
 
 /**
- * 月カレンダーを週ごとに組み立て、予定を帯の区切りに分けて段（lane）に積む。
+ * 月カレンダーを月曜始まりの週ごとに組み立て、予定を帯の区切りに分けて段（lane）に積む。
  * 2日以上の予定を上の段に優先して置く。
  */
 export function buildMonthWeeks(y: number, m: number, events: CalendarEvent[]): MonthWeek[] {
-  const first = weekdayOf(ymd(y, m, 1));
+  // 月曜始まり：1日の前に置く空きマスの数（月=0 … 日=6）
+  const first = (weekdayOf(ymd(y, m, 1)) + 6) % 7;
   const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
   const cells: Array<string | null> = [];
   for (let i = 0; i < first; i++) cells.push(null);

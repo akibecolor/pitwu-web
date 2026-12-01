@@ -154,14 +154,22 @@ describe('japaneseHolidays', () => {
 });
 
 describe('buildMonthWeeks', () => {
-  it('2026年11月は日曜始まりで5週、週をまたぐ予定は区切られる', () => {
+  it('2026年11月は月曜始まりで6週（1日の日曜は1週目の右端）、週をまたぐ予定は月曜で区切られる', () => {
     const weeks = buildMonthWeeks(2026, 11, [ev('a', '2026-11-28', '2026-11-30'), ev('b', '2026-11-28')]);
-    expect(weeks).toHaveLength(5);
-    const w4 = weeks[3].segments;
-    const a4 = w4.find((s) => s.event.id === 'a');
-    expect(a4).toMatchObject({ col: 6, span: 1, head: true, tail: false, multi: true, lane: 0 });
-    expect(w4.find((s) => s.event.id === 'b')?.lane).toBe(1);
-    expect(weeks[4].segments[0]).toMatchObject({ col: 0, span: 2, head: false, tail: true });
+    expect(weeks).toHaveLength(6);
+    expect(weeks[0].days).toEqual([null, null, null, null, null, null, '2026-11-01']);
+    expect(weeks[1].days[0]).toBe('2026-11-02');
+    const w5 = weeks[4].segments;
+    const a5 = w5.find((s) => s.event.id === 'a');
+    expect(a5).toMatchObject({ col: 5, span: 2, head: true, tail: false, multi: true, lane: 0 });
+    expect(w5.find((s) => s.event.id === 'b')?.lane).toBe(1);
+    expect(weeks[5].segments[0]).toMatchObject({ col: 0, span: 1, head: false, tail: true });
+  });
+  it('1日が月曜の月は空きマスなしで始まる（2027年2月は4週）', () => {
+    const weeks = buildMonthWeeks(2027, 2, []);
+    expect(weeks).toHaveLength(4);
+    expect(weeks[0].days[0]).toBe('2027-02-01');
+    expect(weeks[3].days[6]).toBe('2027-02-28');
   });
 });
 
